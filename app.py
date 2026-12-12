@@ -6,7 +6,11 @@ from flask import Flask, request, jsonify, send_file, render_template
 import yt_dlp
 
 app = Flask(__name__)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+BIN_DIR = os.path.join(BASE_DIR, "bin")
+os.environ["PATH"] = f"{BIN_DIR}:{os.environ.get('PATH', '')}"
 
+COOKIES_PATH = "/etc/secrets/cookies.txt"
 # Use system temp folder so nothing lands inside the project folder (keeps GitHub repo clean)
 DOWNLOAD_DIR = os.path.join(tempfile.gettempdir(), "streamgrab_downloads")
 os.makedirs(DOWNLOAD_DIR, exist_ok=True)
@@ -42,6 +46,11 @@ def get_info():
         return jsonify({"error": "No URL provided"}), 400
     try:
         ydl_opts = {"quiet": True, "skip_download": True, "noplaylist": True}
+
+        ydl_opts["ffmpeg_location"] = BIN_DIR
+        if os.path.exists(COOKIES_PATH):
+            ydl_opts["cookiefile"] = COOKIES_PATH
+
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             info = ydl.extract_info(url, download=False)
         return jsonify({
@@ -116,13 +125,14 @@ def run_download(job_id, url, fmt, quality):
         JOBS[job_id]["download_name"] = clean_title + ext
         JOBS[job_id]["percent"] = 100
 
-    except yt_dlp.utils.DownloadError:
+    except yt_dlp.utils.DownloadError as e:
+        clean_error = str(e).split("ERROR:")[-1].strip()
         JOBS[job_id]["status"] = "error"
-        JOBS[job_id]["error"] = "This URL is not a supported YouTube link. Please check and try again."
+        JOBS[job_id]["error"] = clean_error
+    except Exception as e:
+        JOBS[job_id]["status"] = "error"
+        JOBS[job_id]["error"] = str(e)
 
-    except Exception:
-        JOBS[job_id]["status"] = "error"
-        JOBS[job_id]["error"] = "Something went wrong. Please try again."
 
 
 @app.route("/api/start-download", methods=["POST"])
