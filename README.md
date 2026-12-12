@@ -1,8 +1,8 @@
 # Local YouTube Downloader
 
-A simple local web app (Flask + yt-dlp) that lets you download YouTube videos as MP4 or audio as MP3, through a clean browser-based UI running on `localhost`.
+A simple local web app (Flask + yt-dlp) that lets you download YouTube videos as MP4 or audio as MP3, through a clean browser based UI running on `localhost`.
 
-Built as a personal learning project to practice Flask, REST APIs, and working with third-party libraries like `yt-dlp`.
+Built as a personal learning project to practice Flask, REST APIs, and working with third party libraries like `yt-dlp`.
 
 This project is for **personal, educational use only**. It is designed to run locally on your own machine for downloading content you have the right to download (e.g. your own uploads, Creative Commons content, or personal backups).
 
@@ -12,7 +12,7 @@ Downloading copyrighted material without permission may violate YouTube's Terms 
 
 - Paste a YouTube link, choose MP4 (video) or MP3 (audio)
 - Clean, minimal web interface
-- Runs entirely locally — no data leaves your machine
+- Runs entirely locally (no data leaves your machine)
 
 ## Tech Stack
 
